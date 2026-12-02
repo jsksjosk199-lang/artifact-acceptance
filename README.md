@@ -29,6 +29,8 @@ The first run passes with an optional appendix absent. The second exits 1 with a
 
 For your own bundle, follow the [first handoff walkthrough](examples/first-handoff.md) to turn an expected file list into a local check and a receipt.
 
+See the [real release audit](examples/release-batch/README.md) to verify ten public Skill ZIPs with a single contract and replay two failed handoffs.
+
 ## Try it in CI
 
 Check your delivery after generating it and before uploading it. Add this step after checkout and Python 3.10+ setup.

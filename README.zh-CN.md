@@ -12,6 +12,8 @@ AI 说交齐了。打开才发现附录没交，CSV 少了来源列，摘要也�
 
 [下载浏览器练习包](https://jsksjosk199-lang.github.io/artifact-acceptance/artifact-acceptance-practice.zip)，解压后打开 `START-HERE.md`。练习包含正常交付、缺少摘要和 CSV 数值被改动三种目录。
 
+十个公开 Skill 安装包已用同一份契约验收。案例可复现下载、缺件和等长改动三种结果。[真实发布包验收案例](examples/release-batch/README.md)
+
 在仓库根目录运行下面的命令，需使用 Python 3.10 或更新版本。
 
 ```shell

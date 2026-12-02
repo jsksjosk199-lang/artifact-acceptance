@@ -1,0 +1,55 @@
+{
+  "schema": "artifact-acceptance/v1",
+  "files": [
+    {
+      "path": "artifact-acceptance-skill.zip",
+      "min_bytes": 5842,
+      "sha256": "43910628d1262f035d5ec106e89899ef6bfb69a2b93b4f44d5127c6885d4f1fa"
+    },
+    {
+      "path": "slide-handoff-check-skill.zip",
+      "min_bytes": 5743,
+      "sha256": "e60335ae7b2351c280a2146cfc5b979b6663602edf1ed7e49bdbaba955695f6e"
+    },
+    {
+      "path": "figure-crosscheck-skill.zip",
+      "min_bytes": 5375,
+      "sha256": "092c63c300d24f7d2d7341621f21d22b63ba40e264e7f3da8018dfd92dfe0712"
+    },
+    {
+      "path": "word-review-handoff-skill.zip",
+      "min_bytes": 6429,
+      "sha256": "36e9abb09d2e7fd1a6b9cb8774ee5e929f6e6e01be5f643b1311f246540d8bd0"
+    },
+    {
+      "path": "data-delivery-diff-skill.zip",
+      "min_bytes": 4037,
+      "sha256": "557eafd2fbd23f66796095ad100b7a833d9966896b2e75bb66c99e5d5981620d"
+    },
+    {
+      "path": "source-trace-skill.zip",
+      "min_bytes": 5196,
+      "sha256": "24878c5259eb2b3ad546cf203365af066f5bcfd9dee64b424ab285035974d046"
+    },
+    {
+      "path": "prompt-casebook-skill.zip",
+      "min_bytes": 4785,
+      "sha256": "c7a057f25621b4d3c00021b3ff9adb9a7b951b335e0a147be1f6091d8c2bfbbe"
+    },
+    {
+      "path": "release-docs-check-skill.zip",
+      "min_bytes": 7570,
+      "sha256": "4ac66680c89f470cd263d257fe1083ab80517c8bd224da42e55fa60a27948671"
+    },
+    {
+      "path": "subtitle-bridge-skill.zip",
+      "min_bytes": 3988,
+      "sha256": "8fdfb062ef95b7237eed30047d9d5256a5384e15d52fbd05cf24a85dce1d1f92"
+    },
+    {
+      "path": "decision-followthrough-skill.zip",
+      "min_bytes": 4353,
+      "sha256": "720fd4ba701051401e5939b96a2ba86fd4cdb194f37cd232db4331fd48ce6f41"
+    }
+  ]
+}
