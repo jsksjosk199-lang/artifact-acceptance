@@ -1,0 +1,27 @@
+name: Workflow request
+description: Suggest a new check or describe a handoff the project could support.
+body:
+  - type: markdown
+    attributes:
+      value: Describe the workflow with made-up filenames and values. Leave out real delivery files and private details.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Your use case
+      description: What do you hand off, who receives it, and when would you run the check?
+      placeholder: A build creates a CSV and summary JSON before a weekly upload.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-output
+    attributes:
+      label: Expected output
+      description: Give an example of what should pass and what should fail. Describe the finding or receipt fields you would use.
+      placeholder: Fail an order file with duplicate order IDs and include the filename and affected CSV row numbers.
+    validations:
+      required: true
+  - type: input
+    id: workaround
+    attributes:
+      label: How you check this today
+      description: Share a current workaround if you have one.

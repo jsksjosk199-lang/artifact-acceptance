@@ -17,3 +17,5 @@ python skills/artifact-acceptance/scripts/artifact_acceptance.py examples/delive
 工具离线读取合同列出的文件，不修改交付内容。文件内容质量、视觉效果和回执来源仍需单独确认。
 
 详见[英文说明](README.md)和[合同格式](skills/artifact-acceptance/references/contract.md)。
+
+想在打包后、上传前自动验收文件？[GitHub Actions 样例](examples/github-actions/README.md)提供一组通过样例和一组失败样例。也欢迎用合成文件[报告问题或建议工作流](https://github.com/jsksjosk199-lang/artifact-acceptance/issues/new/choose)。

@@ -1,0 +1,8 @@
+{
+  "schema": "artifact-acceptance/v1",
+  "files": [
+    {"path": "orders.csv", "csv_columns": ["order_id", "quantity"]},
+    {"path": "summary.json", "json_keys": ["batch_id", "orders"]},
+    {"path": "delivery-notes.txt", "min_bytes": 10}
+  ]
+}

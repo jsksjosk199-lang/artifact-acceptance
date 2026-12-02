@@ -19,6 +19,12 @@ python skills/artifact-acceptance/scripts/artifact_acceptance.py examples/delive
 
 The first run passes with an optional appendix absent. The second exits 1 with a missing CSV column, a missing top-level JSON key, and a missing required appendix. Use the JSON receipt in a handoff or a CI gate.
 
+## Try it in CI
+
+- Start with the [GitHub Actions example](examples/github-actions/README.md) to check a three-file delivery before upload.
+- Run both fixtures to see a passing bundle and a rejected CSV header change.
+- [Report a problem or request a workflow](https://github.com/jsksjosk199-lang/artifact-acceptance/issues/new/choose) using a small synthetic example.
+
 ## Verify a download
 
 ```shell

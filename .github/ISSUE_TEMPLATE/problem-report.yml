@@ -1,0 +1,47 @@
+name: Problem report
+description: Report a reproducible problem with the checker or its Agent Skill.
+body:
+  - type: markdown
+    attributes:
+      value: Create a small synthetic example. Leave out real delivery files, private paths, credentials, and receipt hashes from private files.
+  - type: input
+    id: versions
+    attributes:
+      label: Environment
+      description: Include the tool version or commit, your operating system, and your Python version.
+      placeholder: v0.1.0, Windows 11, Python 3.12
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: CLI command
+      description: Paste the command using synthetic filenames and paths.
+      render: shell
+    validations:
+      required: true
+  - type: dropdown
+    id: exit-code
+    attributes:
+      label: Exit code
+      options:
+        - "0"
+        - "1"
+        - "2"
+        - Other or unavailable
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Synthetic reproduction
+      description: Include the minimal contract, tiny generated inputs, and any steps needed to reproduce the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual result
+      description: Describe each result. Include only output that your synthetic example produces.
+    validations:
+      required: true
