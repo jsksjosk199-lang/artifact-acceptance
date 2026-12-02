@@ -6,6 +6,8 @@ AI 说交齐了。打开才发现附录没交，CSV 少了来源列，摘要也�
 
 [在线试用](https://jsksjosk199-lang.github.io/artifact-acceptance/) · [从预期文件名生成验收清单](https://jsksjosk199-lang.github.io/artifact-acceptance/contract.html) · [查看十个 Skill](https://jsksjosk199-lang.github.io/artifact-acceptance/skills-zh.html)
 
+[试跑传输校验](https://jsksjosk199-lang.github.io/artifact-acceptance/transfer.html)可以为内置合成样例生成 SHA-256 回执，对比原样送达和 CSV 被改动的结果。
+
 在仓库根目录运行下面的命令，需使用 Python 3.10 或更新版本。
 
 ```shell

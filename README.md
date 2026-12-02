@@ -10,6 +10,8 @@ An agent says a report bundle is ready. Its spreadsheet lacks a promised column,
 
 ![Actual demo showing a passed file and a changed SHA-256 on the same contract](examples/receipt-demo.png)
 
+[Try the guided transfer check](https://jsksjosk199-lang.github.io/artifact-acceptance/transfer.html) to create a SHA-256 receipt and compare an unchanged transfer with a changed CSV. It runs on the bundled synthetic files in your browser.
+
 ## Try it
 
 Requires Python 3.10 or later. Run from the repository root.

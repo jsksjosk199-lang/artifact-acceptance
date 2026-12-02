@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://jsksjosk199-lang.github.io/artifact-acceptance/transfer.html">
+  <meta name="description" content="Create a synthetic reference receipt and check what changed in an example file transfer.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Artifact Acceptance · Transfer sandbox</title>
+  <style>
+    :root {color-scheme:light; --canvas:#f1efe8; --paper:#fcfaf5; --ink:#202923; --muted:#4c5950; --line:#d8d9cc; --accent:#254c3b; --good:#24543c; --good-bg:#e6f1e7; --bad:#8b3a22; --bad-bg:#f8e9e1; --mono:Consolas,'Liberation Mono',monospace}
+    *,*::before,*::after {box-sizing:border-box}
+    [hidden] {display:none!important}
+    body {margin:0;color:var(--ink);background:var(--canvas);font:16px/1.55 'Segoe UI',system-ui,sans-serif}
+    a {color:var(--accent);font-weight:650;text-underline-offset:3px}
+    :focus-visible {outline:3px solid #237e5e;outline-offset:4px}
+    .page {width:min(calc(100% - 48px),1054px);margin-inline:auto}
+    .mast,.navigation,.actions {display:flex;align-items:center;flex-wrap:wrap}
+    .mast {justify-content:space-between;gap:10px;padding:21px 0 17px;border-bottom:1px solid var(--line)}
+    .navigation,.actions {gap:9px 15px}
+    .navigation {font-size:.86rem}
+    .brand {display:inline-flex;align-items:center;gap:10px;font-weight:750}
+    .brand-mark {width:28px;height:28px;display:grid;place-items:center;border-radius:6px;background:var(--accent);color:#fff}
+    .intro {padding:clamp(30px,6.2vw,70px) 0 24px}
+    h1,h2 {margin:0;letter-spacing:-.04em;font:500 clamp(2.7rem,7vw,5rem)/1.03 Georgia,serif}
+    h2 {font-size:clamp(1.7rem,3.5vw,2.2rem)}
+    .intro p {max-width:57ch;margin:15px 0 0;font-size:1.06rem}
+    .workspace {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--paper);border:1px solid var(--line);border-radius:11px}
+    .panel {padding:clamp(18px,3.1vw,31px)}
+    .panel+.panel {border-left:1px solid var(--line)}
+    .panel>p {color:var(--muted);margin:10px 0 16px}
+    pre,code {font-family:var(--mono)}
+    pre {background:#f3f0e7;border:1px solid var(--line);border-radius:6px;padding:11px 13px;margin:8px 0 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.87rem}
+    .sample {display:grid;gap:10px}
+    .sample pre {margin:0}
+    .sample span {font-weight:750}
+    .actions {margin:14px 0}
+    button {min-height:42px;border:1px solid #a4ab9e;border-radius:6px;padding:7px 12px;color:var(--ink);background:var(--paper);cursor:pointer;font:650 .87rem/1.3 'Segoe UI',system-ui,sans-serif}
+    button.primary {background:var(--accent);border-color:var(--accent);color:white}
+    button:disabled {cursor:default;opacity:.54}
+    fieldset {margin:0 0 13px;padding:0;border:0}
+    legend {font-weight:650}
+    .choice {display:flex;align-items:flex-start;gap:8px;padding:9px 0;cursor:pointer}
+    .choice input {margin-top:.43em;accent-color:var(--accent)}
+    .choice span {display:block}
+    .choice small {display:block;color:var(--muted)}
+    summary {width:fit-content;cursor:pointer;color:var(--accent);font-weight:650}
+    details pre {max-height:15rem;overflow:auto}
+    .status {min-height:1.55em;font-weight:700}
+    .status.good {color:var(--good)}
+    .status.bad {color:var(--bad)}
+    .receipt {padding:0;margin:10px 0 15px;list-style:none}
+    .receipt li {display:grid;grid-template-columns:1fr auto;align-items:start;column-gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+    .receipt p {grid-column:1/-1;margin:3px 0 0;color:var(--bad);font-size:.88rem}
+    .badge {border-radius:30px;padding:1px 8px;color:var(--muted);background:#ecece3;font-size:.75rem;font-weight:750}
+    .badge.failed {color:var(--bad);background:var(--bad-bg)}
+    .badge.passed {color:var(--good);background:var(--good-bg)}
+    footer {padding:18px 0 31px;color:var(--muted);font-size:.87rem}
+    @media(max-width:665px) {
+      .page {width:calc(100% - 28px)}
+      .workspace {grid-template-columns:1fr}
+      .panel+.panel {border-left:0;border-top:1px solid var(--line)}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="mast">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span> Artifact Acceptance</div>
+      <nav class="navigation" aria-label="Project">
+        <a href="./index.html">Receipt viewer</a>
+        <a href="https://github.com/jsksjosk199-lang/artifact-acceptance" rel="noreferrer">View on GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <h1 id="title">Did the file change?</h1>
+        <p>Make a reference receipt for a sample delivery. Then check whether the received files have the same bytes.</p>
+      </section>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="source-title">
+          <h2 id="source-title">1. Record the delivery</h2>
+          <p>The contract requires a CSV header and two JSON keys. The appendix is optional.</p>
+          <div id="source-sample" class="sample" aria-label="Synthetic source files"></div>
+          <div class="actions">
+            <button id="make" class="primary" type="button" disabled>Create reference receipt</button>
+            <button id="save-reference" type="button" disabled>Download reference JSON</button>
+          </div>
+          <p id="reference-status" class="status" role="status"></p>
+          <details id="reference-details" hidden>
+            <summary>Reference receipt JSON</summary>
+            <pre id="reference-json" tabindex="0"></pre>
+          </details>
+        </section>
+        <section class="panel" aria-labelledby="transfer-title">
+          <h2 id="transfer-title">2. Check the transfer</h2>
+          <p>Choose what happened to the received CSV. Both versions have the same headers and file size.</p>
+          <fieldset id="scenario" disabled>
+            <legend>Received file</legend>
+            <label class="choice"><input type="radio" name="transfer" value="same" checked><span>Original value <small>Signups stays at 120.</small></span></label>
+            <label class="choice"><input type="radio" name="transfer" value="changed"><span>Changed value <small>Signups changes from 120 to 129.</small></span></label>
+          </fieldset>
+          <div class="actions">
+            <button id="compare" class="primary" type="button" disabled>Compare with reference</button>
+            <button id="save-result" type="button" disabled>Download transfer JSON</button>
+          </div>
+          <p id="result-status" class="status" role="status">Create the reference receipt to begin.</p>
+          <ul id="result-files" class="receipt" aria-label="Transfer findings" hidden></ul>
+          <details id="result-details" hidden>
+            <summary>Transfer receipt JSON</summary>
+            <pre id="result-json" tabindex="0"></pre>
+          </details>
+        </section>
+      </div>
+      <noscript><p>Enable JavaScript to calculate and compare receipt hashes in this browser.</p></noscript>
+    </main>
+    <footer>This sandbox uses fixed synthetic files. The SHA-256 comparison assumes you trust the reference receipt. Use the CLI to apply the same checks to your own files.</footer>
+  </div>
+  <script>
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+    const schema = 'artifact-acceptance/v1';
+    const encoder = new TextEncoder();
+    // These ASCII strings preserve the bytes, including the final LF, of the checked-in examples.
+    const original = {
+      'metrics.csv': 'metric,value\nsignups,120\n',
+      'summary.json': '{"project": "Spring demo", "status": "reviewed"}\n',
+    };
+    const changed = { ...original, 'metrics.csv': 'metric,value\nsignups,129\n' };
+    const rules = [
+      { path: 'metrics.csv', min_bytes: 20, csv_columns: ['metric', 'value'] },
+      { path: 'summary.json', json_keys: ['project', 'status'] },
+      { path: 'appendix.pdf', optional: true },
+    ];
+    const labels = { passed: 'Passed', failed: 'Failed', absent_optional: 'Optional absent' };
+
+    function hexadecimal(bytes) {
+      return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function sha256(bytes) {
+      return hexadecimal(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
+    }
+
+    function canonicalContract() {
+      // This fixed contract is ASCII. Sorted keys and paths plus compact separators match json.dumps.
+      const order = [...rules].sort((left, right) => left.path < right.path ? -1 : 1);
+      return JSON.stringify(order.map(rule =>
+        Object.fromEntries(Object.keys(rule).sort().map(key => [key, rule[key]]))));
+    }
+
+    async function inspect(rule, bundle) {
+      const path = rule.path;
+      if (!Object.hasOwn(bundle, path)) {
+        return rule.optional
+          ? { path, status: 'absent_optional', findings: [] }
+          : { path, status: 'failed', findings: ['required file is missing'] };
+      }
+      const text = bundle[path];
+      const bytes = encoder.encode(text);
+      const findings = [];
+      if (rule.min_bytes && bytes.length < rule.min_bytes) {
+        findings.push('size ' + bytes.length + ' is below ' + rule.min_bytes + ' bytes');
+      }
+      if (rule.csv_columns) {
+        // The bundled header uses plain, unquoted ASCII fields.
+        const columns = text.split('\n', 1)[0].split(',');
+        if (new Set(columns).size !== columns.length) findings.push('duplicate CSV header names');
+        const missing = rule.csv_columns.filter(name => !columns.includes(name)).sort();
+        if (missing.length) findings.push('missing CSV columns: ' + missing.join(', '));
+      }
+      if (rule.json_keys) {
+        const json = JSON.parse(text);
+        const missing = rule.json_keys.filter(name => !Object.hasOwn(json, name)).sort();
+        if (missing.length) findings.push('missing JSON keys: ' + missing.join(', '));
+      }
+      return { path, status: findings.length ? 'failed' : 'passed', findings,
+        bytes: bytes.length, sha256: await sha256(bytes) };
+    }
+
+    async function makeReceipt(bundle, reference) {
+      const [contractSha256, files] = await Promise.all([
+        sha256(encoder.encode(canonicalContract())),
+        Promise.all(rules.map(rule => inspect(rule, bundle))),
+      ]);
+      if (reference) {
+        if (!reference.passed || reference.contractSha256 !== contractSha256) {
+          throw new Error('Reference must pass the same contract');
+        }
+        const hashes = new Map(reference.files.map(file => [file.path, file.sha256 ?? null]));
+        for (const file of files) {
+          if (file.status === 'failed' || hashes.get(file.path) === (file.sha256 ?? null)) continue;
+          file.status = 'failed';
+          file.findings.push(hashes.get(file.path) === null ? 'optional file was absent in the reference receipt'
+            : file.sha256 === undefined ? 'optional file was present in the reference receipt'
+            : 'SHA-256 differs from the reference receipt');
+        }
+      }
+      return { schema, contractSha256, referenceChecked: !!reference,
+        passed: files.every(file => file.status !== 'failed'), files };
+    }
+
+    function showResult(receipt) {
+      $('result-status').textContent = receipt.passed
+        ? 'Transfer passed. The file bytes match.' : 'Transfer mismatch. One file changed.';
+      $('result-status').className = 'status ' + (receipt.passed ? 'good' : 'bad');
+      $('result-files').replaceChildren();
+      for (const file of receipt.files) {
+        const row = document.createElement('li');
+        const path = document.createElement('code');
+        path.textContent = file.path;
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + file.status;
+        badge.textContent = labels[file.status];
+        row.append(path, badge);
+        for (const finding of file.findings) {
+          const line = document.createElement('p');
+          line.textContent = finding;
+          row.append(line);
+        }
+        $('result-files').append(row);
+      }
+      $('result-files').hidden = false;
+      $('result-details').hidden = false;
+      $('result-json').textContent = JSON.stringify(receipt, null, 2);
+      $('save-result').disabled = false;
+    }
+
+    function downloadReceipt(receipt, name) {
+      const blob = new Blob([JSON.stringify(receipt, null, 2) + '\n'], { type:'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.hidden = true;
+      link.href = url;
+      link.download = name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function initialize() {
+      for (const [path, content] of Object.entries(original)) {
+        const code = document.createElement('pre');
+        const label = document.createElement('span');
+        label.textContent = path + '\n';
+        code.append(label, document.createTextNode(content));
+        $('source-sample').append(code);
+      }
+      try {
+        await sha256(new Uint8Array());
+      } catch {
+        $('reference-status').textContent = 'Open this demo in a current browser over HTTPS, localhost, or a supported local file URL to calculate SHA-256.';
+        return;
+      }
+      let reference = null;
+      let transfer = null;
+      $('make').disabled = false;
+      $('make').addEventListener('click', async () => {
+        $('make').disabled = true;
+        try {
+          reference = await makeReceipt(original);
+          $('reference-json').textContent = JSON.stringify(reference, null, 2);
+          $('reference-details').hidden = false;
+          $('save-reference').disabled = false;
+          $('reference-status').textContent = 'Reference ready. SHA-256 recorded for both files.';
+          $('reference-status').className = 'status good';
+          $('scenario').disabled = false;
+          $('compare').disabled = false;
+          $('result-status').textContent = 'Choose a received file and compare.';
+        } catch {
+          $('reference-status').textContent = 'The reference receipt could not be created. Try again.';
+          $('make').disabled = false;
+        }
+      });
+      $('scenario').addEventListener('change', () => {
+        transfer = null;
+        $('save-result').disabled = true;
+        $('result-files').hidden = true;
+        $('result-details').hidden = true;
+        $('result-status').textContent = 'Ready to compare the selected file.';
+        $('result-status').className = 'status';
+      });
+      $('compare').addEventListener('click', async () => {
+        const variant = document.querySelector('input[name="transfer"]:checked').value;
+        $('compare').disabled = true;
+        $('scenario').disabled = true;
+        try {
+          transfer = await makeReceipt(variant === 'changed' ? changed : original, reference);
+          showResult(transfer);
+        } catch {
+          $('result-status').textContent = 'The comparison could not be completed. Try again.';
+        } finally {
+          $('compare').disabled = false;
+          $('scenario').disabled = false;
+        }
+      });
+      $('save-reference').addEventListener('click', () => downloadReceipt(reference, 'reference-receipt.json'));
+      $('save-result').addEventListener('click', () => downloadReceipt(transfer, 'transfer-receipt.json'));
+    }
+
+    initialize();
+  </script>
+</body>
+</html>
