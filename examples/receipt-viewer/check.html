@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check a local delivery folder against a file contract and download the receipt.">
+  <link rel="canonical" href="https://jsksjosk199-lang.github.io/artifact-acceptance/check.html">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Artifact Acceptance · Folder check</title>
+  <style>
+    :root {color-scheme:light; --canvas:#f1efe8; --paper:#fcfaf5; --ink:#202923; --muted:#4c5950; --line:#d8d9cc; --accent:#254c3b; --good:#24543c; --good-bg:#e6f1e7; --bad:#8b3a22; --bad-bg:#f8e9e1; --mono:Consolas,'Liberation Mono',monospace}
+    *,*::before,*::after {box-sizing:border-box}
+    [hidden] {display:none!important}
+    body {margin:0;color:var(--ink);background:var(--canvas);font:16px/1.55 'Segoe UI',system-ui,sans-serif}
+    a {color:var(--accent);font-weight:650;text-underline-offset:3px}
+    :focus-visible {outline:3px solid #237e5e;outline-offset:4px}
+    .page {width:min(calc(100% - 48px),1054px);margin-inline:auto}
+    .mast,.navigation,.actions {display:flex;align-items:center;flex-wrap:wrap}
+    .mast {justify-content:space-between;gap:10px;padding:21px 0 17px;border-bottom:1px solid var(--line)}
+    .navigation,.actions {gap:9px 15px}
+    .navigation {font-size:.86rem}
+    .brand {display:inline-flex;align-items:center;gap:10px;font-weight:750}
+    .brand-mark {width:28px;height:28px;display:grid;place-items:center;border-radius:6px;background:var(--accent);color:#fff}
+    .intro {padding:clamp(30px,6.2vw,70px) 0 24px}
+    h1,h2 {margin:0;letter-spacing:-.04em;font:500 clamp(2.7rem,7vw,5rem)/1.03 Georgia,serif}
+    h2 {font-size:clamp(1.7rem,3.5vw,2.2rem)}
+    .intro p {max-width:58ch;margin:15px 0 0;font-size:1.06rem}
+    .workspace {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .workspace,.fallback {background:var(--paper);border:1px solid var(--line);border-radius:11px}
+    .panel,.fallback {min-width:0;padding:clamp(18px,3.1vw,31px)}
+    .panel+.panel {border-left:1px solid var(--line)}
+    .panel>p,.fallback>p {color:var(--muted);margin:10px 0 16px}
+    .form-field {margin:13px 0}
+    label {display:block;margin-bottom:4px;font-weight:720}
+    input[type=file] {width:100%;max-width:100%;min-height:43px;padding:5px;background:#fffdf8;border:1px solid #b9bfb3;border-radius:6px;color:var(--ink);font:inherit}
+    input[type=file]::file-selector-button {min-height:33px;margin-right:8px}
+    input[type=file]::file-selector-button,button {padding:6px 10px;border:1px solid #a4ab9e;border-radius:5px;color:var(--ink);background:var(--paper);cursor:pointer;font:650 .87rem/1.3 'Segoe UI',system-ui,sans-serif}
+    .hint {margin:5px 0;color:var(--muted);font-size:.87rem;overflow-wrap:anywhere}
+    .actions {margin:14px 0}
+    button {min-height:42px;padding:7px 12px}
+    button.primary {background:var(--accent);border-color:var(--accent);color:white}
+    button:disabled,input:disabled {cursor:default;opacity:.54}
+    pre,code {font-family:var(--mono)}
+    pre {background:#f3f0e7;border:1px solid var(--line);border-radius:6px;padding:11px 13px;margin:8px 0 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.87rem}
+    summary {width:fit-content;cursor:pointer;color:var(--accent);font-weight:650}
+    details pre {max-height:15rem;overflow:auto}
+    .panel p.status {font-weight:700;overflow-wrap:anywhere}
+    .panel p.status.good {color:var(--good)}
+    .panel p.status.bad {color:var(--bad)}
+    .receipt {padding:0;margin:10px 0 15px;list-style:none}
+    .receipt li {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+    .receipt code,.receipt p {overflow-wrap:anywhere}
+    .receipt p {grid-column:1/-1;margin:3px 0 0;color:var(--bad);font-size:.88rem}
+    .badge {border-radius:30px;padding:1px 8px;color:var(--muted);background:#ecece3;font-size:.75rem;font-weight:750}
+    .badge.failed {color:var(--bad);background:var(--bad-bg)}
+    .badge.passed {color:var(--good);background:var(--good-bg)}
+    .fallback {margin-top:16px}
+    footer {padding:18px 0 31px;color:var(--muted);font-size:.87rem}
+    @media(max-width:665px) {
+      .page {width:calc(100% - 28px)}
+      .workspace {grid-template-columns:1fr}
+      .panel+.panel {border-left:0;border-top:1px solid var(--line)}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="mast">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span> Artifact Acceptance</div>
+      <nav class="navigation" aria-label="Project">
+        <a href="./index.html">Receipt viewer</a>
+        <a href="./contract.html">Build a contract</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <h1 id="title">Check a delivery folder</h1>
+        <p>Select a JSON contract and the folder it describes. The check runs in this tab. Your files stay on your device.</p>
+      </section>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="input-title">
+          <h2 id="input-title">Select inputs</h2>
+          <div class="form-field">
+            <label for="contract-input">JSON contract</label>
+            <input id="contract-input" type="file" accept=".json,application/json" aria-describedby="contract-hint" disabled>
+            <p id="contract-hint" class="hint">Choose an Artifact Acceptance contract in UTF-8.</p>
+          </div>
+          <div class="form-field">
+            <label for="folder-input">Delivery folder</label>
+            <input id="folder-input" type="file" webkitdirectory multiple aria-describedby="folder-hint" disabled>
+            <p id="folder-hint" class="hint">Choose the folder that contains the paths listed in the contract.</p>
+          </div>
+          <p id="input-status" class="hint" role="status"></p>
+          <div class="actions">
+            <button id="run-check" type="button" class="primary" disabled>Run check</button>
+            <button id="clear-selection" type="button" disabled>Clear selection</button>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="result-title">
+          <h2 id="result-title">Receipt</h2>
+          <p id="check-status" class="status" role="status">Choose both inputs to begin.</p>
+          <ul id="receipt-files" class="receipt" aria-label="Checked files" hidden></ul>
+          <details id="receipt-details" hidden>
+            <summary>Receipt JSON</summary>
+            <pre id="receipt-json" tabindex="0" aria-label="Generated JSON receipt"></pre>
+          </details>
+          <div class="actions">
+            <button id="download-receipt" type="button" disabled>Download receipt.json</button>
+          </div>
+        </section>
+      </div>
+      <section class="fallback" aria-labelledby="fallback-title">
+        <h2 id="fallback-title">Run with the CLI</h2>
+        <p>This page checks file presence, minimum size, and SHA-256. Limits are 64 MiB per checked file and 1,000 rules in a contract of up to 256 KiB. The folder picker exposes selected files without the filesystem metadata needed to check symbolic links or empty directories.</p>
+        <p>Use the CLI for CSV columns, JSON keys, reference receipts, link checks, empty directories, or larger files. From an <a href="https://github.com/jsksjosk199-lang/artifact-acceptance" rel="noreferrer">Artifact Acceptance checkout</a>, run:</p>
+        <pre><code>python skills/artifact-acceptance/scripts/artifact_acceptance.py dist acceptance.json --format json &gt; receipt.json</code></pre>
+        <p>Replace <code>dist</code> with your folder. In Windows PowerShell 5, replace <code>&gt; receipt.json</code> with <code>| Out-File -Encoding utf8 receipt.json</code>.</p>
+      </section>
+      <noscript><p>Enable JavaScript to run the check in this tab, or use the CLI above.</p></noscript>
+    </main>
+    <footer>The downloadable receipt includes file paths, sizes, and available hashes. Review it before sharing.</footer>
+  </div>
+  <script src="./check-core.js"></script>
+  <script>
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+    const contractInput = $('contract-input');
+    const folderInput = $('folder-input');
+    const run = $('run-check');
+    const clear = $('clear-selection');
+    const download = $('download-receipt');
+    const engine = window.AcceptanceCheck;
+    const labels = { passed: 'Passed', failed: 'Failed', absent_optional: 'Optional absent' };
+    const maxContractBytes = 256 * 1024;
+    let receipt = null;
+    let busy = false;
+
+    function setStatus(message, tone) {
+      const status = $('check-status');
+      status.className = 'status' + (tone ? ' ' + tone : '');
+      status.textContent = message;
+    }
+
+    function updateControls() {
+      const hasContract = !!contractInput.files.length;
+      const hasFolder = !!folderInput.files.length;
+      contractInput.disabled = busy;
+      folderInput.disabled = busy;
+      run.disabled = busy || !hasContract || !hasFolder;
+      clear.disabled = busy || (!hasContract && !hasFolder);
+      download.disabled = busy || !receipt;
+    }
+
+    function clearReceipt() {
+      receipt = null;
+      $('receipt-files').replaceChildren();
+      $('receipt-files').hidden = true;
+      $('receipt-details').hidden = true;
+      $('receipt-details').open = false;
+      $('receipt-json').textContent = '';
+    }
+
+    function reflectSelection(event) {
+      clearReceipt();
+      $('input-status').textContent = event && event.target === folderInput && !folderInput.files.length
+        ? 'No files were selected. Use the CLI to check an empty delivery folder.' : '';
+      setStatus(contractInput.files.length && folderInput.files.length
+        ? 'Ready to check this selection.' : 'Choose both inputs to begin.');
+      updateControls();
+    }
+
+    function showReceipt(result) {
+      const fragment = document.createDocumentFragment();
+      let failures = 0;
+      for (const file of result.files) {
+        if (file.status === 'failed') failures++;
+        const row = document.createElement('li');
+        const path = document.createElement('code');
+        path.textContent = file.path;
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + file.status;
+        badge.textContent = labels[file.status];
+        row.append(path, badge);
+        for (const finding of file.findings) {
+          const message = document.createElement('p');
+          message.textContent = finding;
+          row.append(message);
+        }
+        fragment.append(row);
+      }
+      $('receipt-files').replaceChildren(fragment);
+      $('receipt-files').hidden = false;
+      $('receipt-details').hidden = false;
+      $('receipt-json').textContent = JSON.stringify(result, null, 2);
+      const findingLabel = failures === 1 ? 'file needs review.' : 'files need review.';
+      setStatus(result.passed ? 'Passed. All contract rules were satisfied.' : failures + ' ' + findingLabel, result.passed ? 'good' : 'bad');
+      receipt = result;
+    }
+
+    function saveReceipt() {
+      if (!receipt) return;
+      const blob = new Blob([JSON.stringify(receipt, null, 2) + '\n'], {type:'application/json;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.hidden = true;
+      link.href = url;
+      link.download = 'receipt.json';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function checkSelection() {
+      if (run.disabled) return;
+      const returnFocus = document.activeElement === run;
+      clearReceipt();
+      const source = contractInput.files[0];
+      const files = Array.from(folderInput.files);
+      busy = true;
+      updateControls();
+      setStatus('Checking files locally…');
+      try {
+        if (source.size > maxContractBytes) {
+          throw new Error('This contract is larger than 256 KiB. Use the CLI below for this bundle.');
+        }
+        let contractText;
+        try {
+          const bytes = await source.arrayBuffer();
+          contractText = new TextDecoder('utf-8', {fatal:true}).decode(bytes);
+        } catch {
+          throw new Error('The contract could not be read as UTF-8.');
+        }
+        showReceipt(await engine.check(contractText, files));
+      } catch (error) {
+        clearReceipt();
+        const message = typeof error?.message === 'string' && error.message
+          ? error.message : 'The check could not be completed. Use the CLI below for this bundle.';
+        setStatus(message, 'bad');
+      } finally {
+        busy = false;
+        updateControls();
+        if (returnFocus && document.activeElement === document.body) run.focus();
+      }
+    }
+
+    function initialize() {
+      if (!engine || typeof engine.check !== 'function') {
+        setStatus('The browser checker could not load. Keep check.html and check-core.js together or open the hosted page. You can also use the CLI below.', 'bad');
+      } else if (!('webkitdirectory' in folderInput)) {
+        setStatus('This browser cannot select a folder. Open the page in a current Chromium browser or use the CLI below.', 'bad');
+      } else if (!globalThis.crypto?.subtle) {
+        setStatus('SHA-256 requires WebCrypto. Open this page over HTTPS or localhost, or use the CLI below.', 'bad');
+      } else {
+        contractInput.addEventListener('change', reflectSelection);
+        folderInput.addEventListener('change', reflectSelection);
+        clear.addEventListener('click', () => {
+          contractInput.value = '';
+          folderInput.value = '';
+          reflectSelection();
+          contractInput.focus();
+        });
+        run.addEventListener('click', checkSelection);
+        download.addEventListener('click', saveReceipt);
+        updateControls();
+      }
+    }
+
+    initialize();
+  </script>
+</body>
+</html>

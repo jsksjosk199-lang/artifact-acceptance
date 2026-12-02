@@ -12,6 +12,8 @@ An agent says a report bundle is ready. Its spreadsheet lacks a promised column,
 
 [Try the guided transfer check](https://jsksjosk199-lang.github.io/artifact-acceptance/transfer.html) to create a SHA-256 receipt and compare an unchanged transfer with a changed CSV. It runs on the bundled synthetic files in your browser.
 
+[Check your own folder in the browser](https://jsksjosk199-lang.github.io/artifact-acceptance/check.html) without installing the Skill. It checks presence, minimum size, and SHA-256 from a contract and downloads a JSON receipt. The browser keeps files on your device. Use the CLI for CSV columns, JSON keys, transfer receipts, symbolic link checks, or files over 64 MiB.
+
 ## Try it
 
 Requires Python 3.10 or later. Run from the repository root.
