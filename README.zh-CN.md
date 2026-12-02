@@ -10,6 +10,8 @@ AI 说交齐了。打开才发现附录没交，CSV 少了来源列，摘要也�
 
 [在浏览器验收自己的文件夹](https://jsksjosk199-lang.github.io/artifact-acceptance/check.html)可直接检查文件是否齐全、是否达到要求大小以及 SHA-256 是否匹配。文件留在本机，可下载 JSON 回执。检查 CSV 列、JSON 字段、传输回执、符号链接或大于 64 MiB 的文件，请使用命令行。
 
+[下载浏览器练习包](https://jsksjosk199-lang.github.io/artifact-acceptance/artifact-acceptance-practice.zip)，解压后打开 `START-HERE.md`。练习包含正常交付、缺少摘要和 CSV 数值被改动三种目录。
+
 在仓库根目录运行下面的命令，需使用 Python 3.10 或更新版本。
 
 ```shell

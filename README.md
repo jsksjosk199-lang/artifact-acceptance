@@ -16,6 +16,8 @@ An agent says a report bundle is ready. Its spreadsheet lacks a promised column,
 
 ## Try it
 
+To start with the browser, [download the practice bundle](https://jsksjosk199-lang.github.io/artifact-acceptance/artifact-acceptance-practice.zip), unzip it, and open the included `START-HERE.md`. The same CSV size and headers can pass a presence check even after a value changed. The bundle shows how a fixed SHA-256 catches that change.
+
 Requires Python 3.10 or later. Run from the repository root.
 
 ```shell
