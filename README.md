@@ -6,6 +6,8 @@ An agent says a report bundle is ready. Its spreadsheet lacks a promised column,
 
 [简体中文](README.zh-CN.md)
 
+[Try the live demo](https://jsksjosk199-lang.github.io/artifact-acceptance/) · [Create a starter contract](https://jsksjosk199-lang.github.io/artifact-acceptance/contract.html)
+
 ![Actual demo showing a passed file and a changed SHA-256 on the same contract](examples/receipt-demo.png)
 
 ## Try it
@@ -18,6 +20,8 @@ python skills/artifact-acceptance/scripts/artifact_acceptance.py examples/delive
 ```
 
 The first run passes with an optional appendix absent. The second exits 1 with a missing CSV column, a missing top-level JSON key, and a missing required appendix. Use the JSON receipt in a handoff or a CI gate.
+
+For your own bundle, follow the [first handoff walkthrough](examples/first-handoff.md) to turn an expected file list into a local check and a receipt.
 
 ## Try it in CI
 
