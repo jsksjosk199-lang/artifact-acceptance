@@ -1,0 +1,8 @@
+{
+  "schema": "artifact-acceptance/v1",
+  "files": [
+    {"path": "metrics.csv", "csv_columns": ["metric", "value", "source"]},
+    {"path": "summary.json", "json_keys": ["project", "status", "reviewer"]},
+    {"path": "appendix.pdf"}
+  ]
+}
