@@ -1,0 +1,106 @@
+name: Artifact Acceptance
+description: Check a local file bundle against a contract and return a JSON receipt.
+inputs:
+  delivery:
+    description: Delivery folder relative to the caller workspace or an absolute path.
+    required: true
+  contract:
+    description: JSON contract relative to the caller workspace or an absolute path.
+    required: true
+  reference-receipt:
+    description: Optional path to a trusted prior JSON receipt for the same contract.
+    required: false
+    default: ""
+  fail-on-findings:
+    description: Use false to report findings without failing the job. Input errors always fail.
+    required: false
+    default: "true"
+outputs:
+  receipt-path:
+    description: Absolute path to the generated UTF-8 JSON receipt. Empty on errors.
+    value: ${{ steps.check.outputs.receipt-path }}
+  status:
+    description: Result status of passed, findings, or error.
+    value: ${{ steps.check.outputs.status }}
+  exit-code:
+    description: Checker result code. 0 means passed, 1 means findings, and 2 means error.
+    value: ${{ steps.check.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - name: Check the delivery and save its receipt
+      id: check
+      shell: python
+      working-directory: ${{ github.workspace }}
+      env:
+        ACCEPTANCE_ACTION_PATH: ${{ github.action_path }}
+        ACCEPTANCE_DELIVERY: ${{ inputs.delivery }}
+        ACCEPTANCE_CONTRACT: ${{ inputs.contract }}
+        ACCEPTANCE_REFERENCE: ${{ inputs.reference-receipt }}
+        ACCEPTANCE_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+      run: |
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+
+        def run_check():
+            if sys.version_info < (3, 10):
+                raise ValueError("Artifact Acceptance requires Python 3.10 or later.")
+            if os.environ["ACCEPTANCE_FAIL_ON_FINDINGS"] not in {"true", "false"}:
+                raise ValueError("fail-on-findings must be true or false.")
+            delivery = os.environ.get("ACCEPTANCE_DELIVERY")
+            contract = os.environ.get("ACCEPTANCE_CONTRACT")
+            if not delivery or not contract:
+                raise ValueError("Both delivery and contract paths are required.")
+            action_path = Path(os.environ["ACCEPTANCE_ACTION_PATH"])
+            script = action_path / "skills/artifact-acceptance/scripts/artifact_acceptance.py"
+            command = [sys.executable, str(script), "--format", "json"]
+            reference = os.environ.get("ACCEPTANCE_REFERENCE")
+            if reference:
+                command.append(f"--against={reference}")
+            command.extend(("--", delivery, contract))
+            receipt_path = None
+            try:
+                with tempfile.NamedTemporaryFile(suffix=".json", dir=os.environ["RUNNER_TEMP"],
+                                                 prefix="artifact-acceptance-", delete=False) as receipt:
+                    receipt_path = Path(receipt.name)
+                    result = subprocess.run(command, stdout=receipt, stderr=subprocess.PIPE,
+                                            env=dict(os.environ, PYTHONIOENCODING="utf-8"), check=False)
+            except (OSError, ValueError):
+                if receipt_path is not None:
+                    receipt_path.unlink(missing_ok=True)
+                raise
+            if result.returncode not in (0, 1):
+                receipt_path.unlink(missing_ok=True)
+                detail = result.stderr.decode("utf-8", errors="replace").strip()
+                raise ValueError(detail or f"Checker stopped with exit code {result.returncode}.")
+            return result.returncode, str(receipt_path)
+
+
+        try:
+            code, path = run_check()
+        except (OSError, ValueError) as error:
+            code, path = 2, ""
+            # Prevent file errors with unexpected path text from becoming workflow commands.
+            detail = ascii(str(error)).replace("::", ": :").replace("##[", "## [")
+            print(f"Artifact Acceptance: {detail}")
+        status = {0: "passed", 1: "findings", 2: "error"}[code]
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8", newline="\n") as output:
+            output.write(f"status={status}\nexit-code={code}\nreceipt-path={path}\n")
+        print(f"Artifact Acceptance result: {status} (exit {code}).")
+    - name: Apply the acceptance gate
+      shell: python
+      env:
+        ACCEPTANCE_EXIT_CODE: ${{ steps.check.outputs.exit-code }}
+        ACCEPTANCE_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+      run: |
+        import os
+        import sys
+
+        code = int(os.environ["ACCEPTANCE_EXIT_CODE"])
+        if code == 1 and os.environ["ACCEPTANCE_FAIL_ON_FINDINGS"] == "false":
+            code = 0
+        sys.exit(code)

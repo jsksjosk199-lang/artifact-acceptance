@@ -1,0 +1,103 @@
+name: Test the acceptance action
+
+"on":
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: windows-latest
+            python: "3.10"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check the approved delivery
+        id: approved
+        uses: ./
+        with:
+          delivery: examples/delivery
+          contract: examples/contract.json
+      - name: Reject a changed file by default
+        id: rejected
+        continue-on-error: true
+        uses: ./
+        with:
+          delivery: examples/transferred
+          contract: examples/contract.json
+          reference-receipt: ${{ steps.approved.outputs.receipt-path }}
+      - name: Allow a findings-only run on request
+        id: report
+        uses: ./
+        with:
+          delivery: examples/delivery
+          contract: examples/broken-contract.json
+          fail-on-findings: "false"
+      - name: Fail an invalid input in findings-only mode
+        id: invalid
+        continue-on-error: true
+        uses: ./
+        with:
+          delivery: examples/delivery
+          contract: examples/does-not-exist.json
+          fail-on-findings: "false"
+      - name: Assert action outcomes and receipts
+        shell: python
+        env:
+          APPROVED_STATUS: ${{ steps.approved.outputs.status }}
+          APPROVED_CODE: ${{ steps.approved.outputs.exit-code }}
+          APPROVED_RECEIPT: ${{ steps.approved.outputs.receipt-path }}
+          REJECTED_OUTCOME: ${{ steps.rejected.outcome }}
+          REJECTED_STATUS: ${{ steps.rejected.outputs.status }}
+          REJECTED_CODE: ${{ steps.rejected.outputs.exit-code }}
+          REJECTED_RECEIPT: ${{ steps.rejected.outputs.receipt-path }}
+          REPORT_OUTCOME: ${{ steps.report.outcome }}
+          REPORT_STATUS: ${{ steps.report.outputs.status }}
+          REPORT_CODE: ${{ steps.report.outputs.exit-code }}
+          REPORT_RECEIPT: ${{ steps.report.outputs.receipt-path }}
+          INVALID_OUTCOME: ${{ steps.invalid.outcome }}
+          INVALID_STATUS: ${{ steps.invalid.outputs.status }}
+          INVALID_CODE: ${{ steps.invalid.outputs.exit-code }}
+          INVALID_RECEIPT: ${{ steps.invalid.outputs.receipt-path }}
+        run: |
+          import json
+          import os
+          from pathlib import Path
+
+
+          def check_receipt(prefix, status, code):
+              assert os.environ[prefix + "_STATUS"] == status
+              assert os.environ[prefix + "_CODE"] == code
+              path = Path(os.environ[prefix + "_RECEIPT"])
+              assert path.is_absolute()
+              assert path.parent.resolve() == Path(os.environ["RUNNER_TEMP"]).resolve()
+              report = json.loads(path.read_text(encoding="utf-8"))
+              assert report["schema"] == "artifact-acceptance/v1"
+              assert report["passed"] is (code == "0")
+              return report
+
+
+          assert check_receipt("APPROVED", "passed", "0")["referenceChecked"] is False
+          assert os.environ["REJECTED_OUTCOME"] == "failure"
+          rejected = check_receipt("REJECTED", "findings", "1")
+          assert rejected["referenceChecked"] is True
+          assert rejected["files"][0]["findings"] == ["SHA-256 differs from the reference receipt"]
+          assert os.environ["REPORT_OUTCOME"] == "success"
+          assert check_receipt("REPORT", "findings", "1")["referenceChecked"] is False
+          assert os.environ["INVALID_OUTCOME"] == "failure"
+          assert os.environ["INVALID_STATUS"] == "error"
+          assert os.environ["INVALID_CODE"] == "2"
+          assert not os.environ["INVALID_RECEIPT"]

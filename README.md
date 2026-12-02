@@ -21,9 +21,24 @@ The first run passes with an optional appendix absent. The second exits 1 with a
 
 ## Try it in CI
 
-- Start with the [GitHub Actions example](examples/github-actions/README.md) to check a three-file delivery before upload.
-- Run both fixtures to see a passing bundle and a rejected CSV header change.
-- [Report a problem or request a workflow](https://github.com/jsksjosk199-lang/artifact-acceptance/issues/new/choose) using a small synthetic example.
+Check your delivery after generating it and before uploading it. Add this step after checkout and Python 3.10+ setup.
+
+```yaml
+- name: Verify delivery
+  id: acceptance
+  uses: jsksjosk199-lang/artifact-acceptance@v0.2.0
+  with:
+    delivery: dist
+    contract: acceptance.json
+```
+
+Findings fail the check by default. Later steps can read the JSON file at `${{ steps.acceptance.outputs.receipt-path }}`. Add `reference-receipt` to verify a transfer against a prior trusted receipt.
+
+The [complete workflow example](examples/github-actions/README.md) includes setup, two small fixtures, and the action outputs. The [contract reference](skills/artifact-acceptance/references/contract.md) shows how to describe your own deliverable.
+
+## Open a receipt
+
+Try the [live receipt viewer](https://jsksjosk199-lang.github.io/artifact-acceptance/) with the synthetic demo or the JSON receipt from your own check. The browser reads the file locally and shows each finding beside its file. For offline use, download the [standalone HTML](https://github.com/jsksjosk199-lang/artifact-acceptance/releases/download/v0.2.0/artifact-acceptance-receipt-viewer.html) or open [the copy in this repository](examples/receipt-viewer/index.html).
 
 ## Verify a download
 
@@ -47,6 +62,8 @@ npx skills add jsksjosk199-lang/artifact-acceptance --skill artifact-acceptance
 You can also copy `skills/artifact-acceptance/` into a skills directory your client loads, such as `.agents/skills/` in a Codex project. Give the agent the delivery folder and the original acceptance criteria. For example, ask “Check this delivery against the agreed file list and return the exact failing paths.”
 
 See the [contract format](skills/artifact-acceptance/references/contract.md). Exit 0 means the contract passed, 1 means a file rule failed, and 2 means the checker could not load the contract or root. The checker works offline, reads the package without modifying it, and covers only the paths and rules listed in the contract. A valid receipt still calls for visual or semantic review where the handoff requires it.
+
+[Report a problem or request a workflow](https://github.com/jsksjosk199-lang/artifact-acceptance/issues/new/choose) using a small synthetic example.
 
 ```shell
 python -m unittest discover -s tests -v

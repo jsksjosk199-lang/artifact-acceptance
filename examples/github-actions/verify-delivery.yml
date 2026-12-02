@@ -24,25 +24,19 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Check out the pinned acceptance tool
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          repository: jsksjosk199-lang/artifact-acceptance
-          ref: 8ffd9c34a5872e243dd595bbd2360846b246df04 # v0.1.0
-          path: .artifact-acceptance-tool
-          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
       - name: Gate the delivery
+        id: acceptance
+        uses: jsksjosk199-lang/artifact-acceptance@v0.2.0
+        with:
+          delivery: fixtures/${{ inputs.fixture || 'ready' }}
+          contract: contract.json
+      - name: Print the receipt file location
+        if: ${{ always() && steps.acceptance.outputs.receipt-path != '' }}
         shell: bash
         env:
-          BUNDLE: ${{ inputs.fixture || 'ready' }}
-        run: |
-          case "$BUNDLE" in
-            ready|broken) ;;
-            *) printf 'Unknown demo fixture %s\n' "$BUNDLE" >&2; exit 2 ;;
-          esac
-          python .artifact-acceptance-tool/skills/artifact-acceptance/scripts/artifact_acceptance.py \
-            "fixtures/$BUNDLE" contract.json
+          RECEIPT: ${{ steps.acceptance.outputs.receipt-path }}
+        run: printf 'Receipt available at %s\n' "$RECEIPT"

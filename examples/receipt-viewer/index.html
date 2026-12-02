@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Artifact Acceptance · Receipt viewer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f1efe8;
+      --paper: #fcfaf5;
+      --ink: #202923;
+      --muted: #4d5b52;
+      --line: #d8d9cc;
+      --accent: #254c3b;
+      --good: #24543c;
+      --good-bg: #e6f1e7;
+      --bad: #8b3a22;
+      --bad-bg: #f8e9e1;
+      --neutral-bg: #eeeee6;
+      --sans: 'Segoe UI', system-ui, sans-serif;
+      --serif: Georgia, 'Times New Roman', serif;
+      --mono: Consolas, 'Liberation Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.55 var(--sans); }
+    button, select, input { font: inherit; }
+    button, select { cursor: pointer; }
+    a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible, .import:focus-within { outline: 3px solid #237e5e; outline-offset: 4px; }
+    button:disabled { cursor: default; opacity: .48; }
+    [hidden] { display: none !important; }
+    .page { width: min(100% - 48px, 1054px); margin-inline: auto; }
+    .masthead { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px; padding: 21px 0 17px; border-bottom: 1px solid var(--line); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.015em; }
+    .brand-mark { width: 28px; height: 28px; display: grid; place-items: center; background: var(--accent); color: #fff; border-radius: 6px; font-size: 19px; line-height: 1; }
+    .header-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 17px; font-size: .83rem; }
+    .header-links span { color: var(--muted); }
+    .header-links a { color: var(--accent); font-weight: 650; text-underline-offset: 3px; }
+    .intro { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(255px, .7fr); gap: clamp(24px, 6vw, 76px); align-items: center; padding: clamp(26px, 5.6vw, 62px) 0 29px; }
+    h1 { font: 500 clamp(2.8rem, 7vw, 5.4rem)/.99 var(--serif); margin: 0; letter-spacing: -.058em; }
+    .intro p { max-width: 420px; margin: 18px 0 0; color: var(--muted); }
+    .import { position: relative; display: grid; min-height: 126px; align-content: center; justify-items: center; text-align: center; padding: 22px 14px; border: 1px dashed #849687; background: #f7f6ef; border-radius: 9px; }
+    .import.dragging { background: var(--good-bg); border-color: var(--accent); }
+    .import input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+    .import strong { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .import small { color: var(--muted); margin-top: 5px; }
+    .import-icon { font: 700 25px/1 var(--sans); margin-bottom: 9px; color: var(--accent); }
+    .notice { margin: 0 0 18px; background: var(--bad-bg); color: var(--bad); border: 1px solid #e0b9aa; border-radius: 7px; padding: 10px 14px; }
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 13px; }
+    .toolbar span { color: var(--muted); font-size: .83rem; margin-right: 4px; }
+    .toolbar button, .pager button, .filter select { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 6px 11px; font-size: .85rem; }
+    .toolbar button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .receipt { background: var(--paper); border: 1px solid #cecec0; border-radius: 12px; box-shadow: 0 6px 20px #242d2110; overflow: hidden; }
+    .overview { padding: clamp(18px, 3.5vw, 34px); border-bottom: 1px solid var(--line); }
+    .overview-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px; }
+    .source { color: var(--muted); font-size: .82rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+    .overview h2 { margin: 0; font: 500 clamp(1.7rem, 4vw, 2.65rem)/1.15 var(--serif); letter-spacing: -.03em; }
+    .badge { display: inline-flex; width: max-content; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 4px; font-weight: 700; font-size: .75rem; line-height: 1.4; }
+    .badge.good { color: var(--good); background: var(--good-bg); }
+    .badge.bad { color: var(--bad); background: var(--bad-bg); }
+    .badge.neutral { color: var(--muted); background: var(--neutral-bg); }
+    .counts { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); margin: 23px 0 18px; padding: 0; border-block: 1px solid var(--line); }
+    .stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 8px 16px; border-left: 1px solid var(--line); }
+    .stat:first-child { padding-left: 0; border-left: 0; }
+    .stat strong { font: 500 1.65rem/1.2 var(--serif); }
+    .stat span { font-size: .82rem; color: var(--muted); }
+    .meta { display: flex; flex-wrap: wrap; gap: 7px 22px; color: var(--muted); font-size: .81rem; }
+    .meta details { min-width: 0; max-width: 100%; }
+    summary { cursor: pointer; width: fit-content; max-width: 100%; }
+    code { font-family: var(--mono); overflow-wrap: anywhere; }
+    .meta code { margin-top: 4px; display: block; }
+    .file-section { padding: 0 clamp(18px, 3.5vw, 34px) 8px; }
+    .file-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 7px 15px; padding-block: 15px 10px; border-bottom: 1px solid var(--line); }
+    .file-header h3 { font-size: 1.03rem; margin: 0; }
+    .filter { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-size: .82rem; }
+    .file-list { list-style: none; margin: 0; padding: 0; }
+    .file { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .file:last-child { border-bottom: 0; }
+    .file-name { font-size: .91rem; font-weight: 700; overflow-wrap: anywhere; }
+    .file ul { grid-column: 1 / -1; padding-left: 20px; margin: 1px 0 2px; color: var(--bad); font-size: .89rem; overflow-wrap: anywhere; }
+    .checksum { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; }
+    .checksum code { display: block; margin-top: 3px; }
+    .empty { color: var(--muted); padding-block: 12px; }
+    .pager { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 8px; padding-block: 9px; color: var(--muted); font-size: .83rem; border-top: 1px solid var(--line); }
+    .footer { padding: 16px 0 37px; color: var(--muted); font-size: .81rem; }
+    @media (max-width: 665px) {
+      .page { width: min(100% - 28px, 1054px); }
+      .intro { grid-template-columns: 1fr; gap: 20px; }
+      .intro p { margin-top: 12px; }
+      .import { min-height: 94px; padding: 13px; }
+      .import-icon { margin-bottom: 4px; }
+      .stat { display: grid; padding-inline: 11px; }
+    }
+    @media (max-width: 365px) { .overview-top { grid-template-columns: 1fr; gap: 8px; } }
+    @media print {
+      :root { --canvas: #fff; --paper: #fff; }
+      .page { width: 100%; }
+      .intro { padding: 15px 0; }
+      h1 { font-size: 36pt; }
+      .import, .toolbar, .filter, .pager { display: none; }
+      .receipt { box-shadow: none; }
+      .file { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span> Artifact Acceptance</div>
+      <div class="header-links">
+        <span>Local files stay in this browser</span>
+        <a href="https://github.com/jsksjosk199-lang/artifact-acceptance">View on GitHub</a>
+      </div>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div>
+          <h1 id="title">Receipt viewer</h1>
+          <p>See which files passed, which need review, and whether a reference receipt was checked.</p>
+        </div>
+        <label class="import" id="drop-zone">
+          <span class="import-icon" aria-hidden="true">↓</span>
+          <strong>Choose a receipt</strong>
+          <small>Or drop a JSON file here · Up to 4 MiB</small>
+          <input id="receipt-input" type="file" accept=".json,application/json" aria-label="Choose a JSON receipt">
+        </label>
+      </section>
+      <p class="notice" id="notice" role="alert" hidden></p>
+      <nav class="toolbar" aria-label="Example receipts">
+        <span>Examples</span>
+        <button id="show-transfer" type="button" aria-pressed="true">Transfer mismatch</button>
+        <button id="show-pass" type="button" aria-pressed="false">Passing delivery</button>
+      </nav>
+      <article class="receipt" aria-labelledby="result-title">
+        <header class="overview">
+          <div class="overview-top" aria-live="polite">
+            <div>
+              <p class="source" id="source"></p>
+              <h2 id="result-title"></h2>
+            </div>
+            <span class="badge" id="overall"></span>
+          </div>
+          <ul class="counts" aria-label="File status counts">
+            <li class="stat"><strong id="pass-count">0</strong><span>Passed</span></li>
+            <li class="stat"><strong id="fail-count">0</strong><span>Failed</span></li>
+            <li class="stat"><strong id="optional-count">0</strong><span>Optional absent</span></li>
+          </ul>
+          <div class="meta">
+            <span id="reference"></span>
+            <details><summary>Contract SHA-256</summary><code id="contract-hash"></code></details>
+          </div>
+        </header>
+        <section class="file-section" aria-labelledby="file-title">
+          <div class="file-header">
+            <h3 id="file-title">Checked files</h3>
+            <label class="filter">Filter
+              <select id="status-filter">
+                <option value="all">All files</option>
+                <option value="failed">Failed</option>
+                <option value="passed">Passed</option>
+                <option value="absent_optional">Optional absent</option>
+              </select>
+            </label>
+          </div>
+          <ul class="file-list" id="file-list"></ul>
+          <p class="empty" id="empty" role="status" hidden>No files match this filter.</p>
+          <div class="pager" id="pager" hidden>
+            <span id="range" role="status"></span>
+            <button id="previous" type="button">Previous</button>
+            <button id="next" type="button">Next</button>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">This viewer displays the receipt’s recorded checks. Use the Artifact Acceptance CLI to verify files and a trusted receipt to compare transfers.</footer>
+  </div>
+  <script>
+    'use strict';
+
+    // Captured from the checked-in examples/delivery and examples/transferred files.
+    const passingDemo = {
+      schema: 'artifact-acceptance/v1',
+      contractSha256: 'c7b6fb13497aafd9f7b88d7af95fc0643ecb32ba21bb38fc078e793f259a7d5f',
+      referenceChecked: false,
+      passed: true,
+      files: [
+        {path: 'metrics.csv', status: 'passed', findings: [], bytes: 25, sha256: 'c7c35d3ec86bae7259c0261209a963f25c05921963550b54a22b4293526fa68b'},
+        {path: 'summary.json', status: 'passed', findings: [], bytes: 49, sha256: '492932682779499ca11f349d8b7a49e0b197e5f425f67043102ddfff79e16bc5'},
+        {path: 'appendix.pdf', status: 'absent_optional', findings: []},
+      ],
+    };
+    const transferDemo = {
+      ...passingDemo,
+      referenceChecked: true,
+      passed: false,
+      files: [
+        {path: 'metrics.csv', status: 'failed', findings: ['SHA-256 differs from the reference receipt'], bytes: 25, sha256: 'e9e40c1a83d1854368cf0df15cbad094d33cdcc126bc87b86c1b916ac1fa9371'},
+        ...passingDemo.files.slice(1),
+      ],
+    };
+    const status = new Map([
+      ['passed', {label: 'Passed', tone: 'good', mark: '✓'}],
+      ['failed', {label: 'Failed', tone: 'bad', mark: '!'}],
+      ['absent_optional', {label: 'Optional absent', tone: 'neutral', mark: '–'}],
+    ]);
+    const $ = id => document.getElementById(id);
+    const input = $('receipt-input');
+    const filter = $('status-filter');
+    const drop = $('drop-zone');
+    const pageSize = 50;
+    const hashPattern = /^[a-f0-9]{64}$/;
+    let revision = 0;
+    let page = 0;
+    let current;
+
+    function isObject(value) {
+      return value !== null && typeof value === 'object' && !Array.isArray(value);
+    }
+
+    function validateReceipt(receipt) {
+      if (!isObject(receipt) || receipt.schema !== 'artifact-acceptance/v1') {
+        throw new Error('Choose an Artifact Acceptance v1 receipt generated with --format json.');
+      }
+      if (typeof receipt.contractSha256 !== 'string' || !hashPattern.test(receipt.contractSha256)
+          || typeof receipt.passed !== 'boolean' || typeof receipt.referenceChecked !== 'boolean'
+          || !Array.isArray(receipt.files) || receipt.files.length === 0) {
+        throw new Error('The receipt is missing its contract hash, result, reference status, or file entries.');
+      }
+      const paths = new Set();
+      for (const [index, file] of receipt.files.entries()) {
+        if (!isObject(file) || typeof file.path !== 'string' || !file.path.trim() || paths.has(file.path)
+            || !status.has(file.status) || !Array.isArray(file.findings)
+            || file.findings.some(finding => typeof finding !== 'string')
+            || (file.status === 'failed') !== Boolean(file.findings.length)
+            || ('bytes' in file && (!Number.isSafeInteger(file.bytes) || file.bytes < 0))
+            || ('sha256' in file && (typeof file.sha256 !== 'string' || !hashPattern.test(file.sha256)))
+            || (file.status === 'passed' && (!('bytes' in file) || !('sha256' in file)))
+            || (file.status === 'absent_optional' && ('bytes' in file || 'sha256' in file))) {
+          throw new Error(`File entry ${index + 1} is invalid or repeats a path.`);
+        }
+        paths.add(file.path);
+      }
+      if (receipt.passed !== receipt.files.every(file => file.status !== 'failed')) {
+        throw new Error('The overall result disagrees with the file statuses.');
+      }
+      return receipt;
+    }
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function setBadge(node, {label, tone, mark}) {
+      const icon = element('span', '', mark);
+      icon.setAttribute('aria-hidden', 'true');
+      node.className = `badge ${tone}`;
+      node.replaceChildren(icon, document.createTextNode(label));
+      return node;
+    }
+
+    function fileRow(file) {
+      const row = element('li', 'file');
+      row.append(element('code', 'file-name', file.path), setBadge(element('span'), status.get(file.status)));
+      if (file.findings.length) {
+        const findings = element('ul');
+        for (const finding of file.findings) findings.append(element('li', '', finding));
+        row.append(findings);
+      }
+      if (file.sha256) {
+        const details = element('details', 'checksum');
+        const label = file.bytes === undefined ? 'SHA-256' : `${file.bytes.toLocaleString()} bytes · SHA-256`;
+        details.append(element('summary', '', label), element('code', '', file.sha256));
+        row.append(details);
+      }
+      return row;
+    }
+
+    function displayFiles() {
+      const files = filter.value === 'all' ? current.files : current.files.filter(file => file.status === filter.value);
+      const offset = page * pageSize;
+      const visible = files.slice(offset, offset + pageSize);
+      $('file-list').replaceChildren(...visible.map(fileRow));
+      $('empty').hidden = files.length !== 0;
+      $('pager').hidden = files.length <= pageSize;
+      $('range').textContent = `${offset + 1}–${offset + visible.length} of ${files.length}`;
+      $('previous').disabled = page === 0;
+      $('next').disabled = offset + visible.length >= files.length;
+    }
+
+    function showReceipt(receipt, source, demo) {
+      current = validateReceipt(receipt);
+      $('notice').hidden = true;
+      $('source').textContent = source;
+      $('result-title').textContent = current.passed ? 'Delivery checks passed' : 'Delivery needs review';
+      setBadge($('overall'), status.get(current.passed ? 'passed' : 'failed'));
+      $('reference').textContent = current.referenceChecked ? 'Reference receipt checked' : 'Contract check only';
+      $('contract-hash').textContent = current.contractSha256;
+      const counts = {passed: 0, failed: 0, absent_optional: 0};
+      for (const file of current.files) counts[file.status] += 1;
+      $('pass-count').textContent = counts.passed.toLocaleString();
+      $('fail-count').textContent = counts.failed.toLocaleString();
+      $('optional-count').textContent = counts.absent_optional.toLocaleString();
+      $('show-transfer').setAttribute('aria-pressed', demo === 'transfer');
+      $('show-pass').setAttribute('aria-pressed', demo === 'passing');
+      filter.value = 'all';
+      page = 0;
+      displayFiles();
+    }
+
+    function chooseDemo(demo) {
+      revision += 1;
+      input.value = '';
+      if (demo === 'transfer') showReceipt(transferDemo, 'Example · Downloaded delivery', demo);
+      else showReceipt(passingDemo, 'Example · Original delivery', demo);
+    }
+
+    async function loadReceipt(files) {
+      if (!files.length) return;
+      const request = ++revision;
+      const file = files[0];
+      try {
+        if (files.length !== 1) throw new Error('Choose one receipt at a time.');
+        if (file.size > 4 * 1024 * 1024) throw new Error('Choose a receipt smaller than 4 MiB.');
+        const text = await file.text();
+        if (request !== revision) return;
+        let report;
+        try { report = JSON.parse(text.replace(/^\uFEFF/, '')); }
+        catch { throw new Error('The selected file could not be read as JSON.'); }
+        showReceipt(report, file.name, null);
+      } catch (error) {
+        if (request !== revision) return;
+        $('notice').textContent = error.message;
+        $('notice').hidden = false;
+      }
+    }
+
+    $('show-transfer').addEventListener('click', () => chooseDemo('transfer'));
+    $('show-pass').addEventListener('click', () => chooseDemo('passing'));
+    input.addEventListener('change', () => {
+      loadReceipt(Array.from(input.files));
+      input.value = '';
+    });
+    drop.addEventListener('dragover', event => {
+      event.preventDefault();
+      drop.classList.add('dragging');
+    });
+    drop.addEventListener('dragleave', event => {
+      if (!(event.relatedTarget instanceof Node) || !drop.contains(event.relatedTarget)) drop.classList.remove('dragging');
+    });
+    drop.addEventListener('drop', event => {
+      event.preventDefault();
+      drop.classList.remove('dragging');
+      loadReceipt(Array.from(event.dataTransfer.files));
+    });
+    filter.addEventListener('change', () => {
+      page = 0;
+      displayFiles();
+    });
+    $('previous').addEventListener('click', () => { page -= 1; displayFiles(); });
+    $('next').addEventListener('click', () => { page += 1; displayFiles(); });
+    chooseDemo('transfer');
+  </script>
+</body>
+</html>
