@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="交付文件检查、数据来源核对和团队工作流的十个开源 Agent Skills。">
+<meta property="og:title" content="十个 Agent Skills"><meta property="og:description" content="交付文件检查、数据来源核对和团队工作流的十个开源 Agent Skills。">
+<meta property="og:url" content="https://jsksjosk199-lang.github.io/artifact-acceptance/skills-zh.html"><meta property="og:type" content="website">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://jsksjosk199-lang.github.io/artifact-acceptance/skills-zh.html"><title>十个 Agent Skills</title><style>
+:root {color-scheme:light; --bg:#f1efe8; --paper:#fcfaf5; --ink:#202923; --muted:#48564f; --green:#254c3b; --line:#d5d6cb; --focus:#237e5e}
+* {box-sizing:border-box}
+html {scroll-padding-top:14px}
+body {margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+.page {width:min(calc(100% - 48px),1054px); margin-inline:auto}
+a {color:var(--green); font-weight:650; text-underline-offset:3px}
+a:hover {text-decoration-thickness:2px}
+:focus-visible {outline:3px solid var(--focus); outline-offset:4px}
+[hidden] {display:none!important}
+.mast {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; min-height:66px; border-bottom:1px solid var(--line)}
+.mast p {font-weight:700; margin:0}
+.mast nav,.intro nav {display:flex; flex-wrap:wrap; align-items:center; gap:8px 19px}
+.intro {padding:clamp(36px,7vw,86px) 0 clamp(24px,4vw,44px)}
+h1,h2 {font-family:Georgia,"Times New Roman",serif; font-weight:500; letter-spacing:-.037em; line-height:1.1; margin:0}
+:lang(zh-CN) h1,:lang(zh-CN) h2 {font-family:system-ui,sans-serif; font-weight:650}
+h1 {font-size:clamp(3rem,8vw,5.9rem); max-width:17ch}
+h2 {font-size:clamp(1.7rem,4vw,2.5rem)}
+.intro > p {font-size:1.10rem; max-width:54ch; color:var(--muted); margin:16px 0 23px}
+.demo {display:inline-block; padding:8px 13px; border-radius:6px; color:white; background:var(--green); text-decoration:none}
+.demo:hover {background:#19382b}
+.finder {display:grid; grid-template-columns:minmax(14rem,25rem) 1fr; align-items:end; gap:12px 25px; padding:16px 0; border-block:1px solid var(--line)}
+.finder label {font-size:.85rem; font-weight:650}
+.finder input {display:block; width:100%; height:42px; margin-top:4px; padding:7px 10px; border:1px solid #92988e; border-radius:6px; color:var(--ink); background:var(--paper); font:inherit}
+.groups {display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; font-size:.85rem; padding-block:8px}
+.count {font-size:.83rem; color:var(--muted); margin:8px 0 0}
+.group {padding-top:clamp(25px,5vw,49px)}
+.grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin-top:14px}
+.card {min-width:0; border:1px solid var(--line); padding:16px 18px; border-radius:8px; background:var(--paper)}
+.card:target {outline:2px solid var(--focus); outline-offset:3px}
+.task {color:var(--muted); font-size:.83rem}
+h3 {margin:3px 0 5px;font-size:1.2rem;letter-spacing:-.016em}
+.card p {margin:0 0 12px;font-size:.94rem;min-height:2.7em}
+.card .links {display:flex;gap:5px 15px;flex-wrap:wrap;align-items:center}
+details {margin-top:5px}
+summary {cursor:pointer; width:fit-content;color:var(--green);font-weight:650}
+.command {font:.86rem/1.45 Consolas,"Liberation Mono",monospace;overflow-wrap:anywhere;background:#eeeee6;padding:9px;border-radius:5px;display:block;margin:8px 0 4px;user-select:all}
+.copy {font:inherit;font-size:.82rem;cursor:pointer;border:1px solid #92988e;color:var(--green);background:var(--paper);border-radius:4px;padding:4px 9px}
+footer {border-top:1px solid var(--line);margin:35px 0 28px;padding-top:15px;font-size:.88rem;color:var(--muted)}
+.notice {color:var(--muted);padding-block:10px}
+@media(max-width:665px) { .page {width:calc(100% - 32px)} .grid,.finder {grid-template-columns:1fr} .card p {min-height:0} .mast {padding:11px 0} }
+</style>
+</head><body><div class="page">
+<header class="mast"><p>开源项目</p>
+<nav aria-label="语言和 GitHub">
+<a href="skills.html" lang="en">English</a>
+<a href="https://github.com/jsksjosk199-lang">GitHub</a></nav></header>
+<main><section class="intro"><h1>十个 Agent Skills</h1><p>交付文件检查、数据来源核对和团队工作流的十个开源 Agent Skills。</p>
+<nav aria-label="主推项目">
+<a class="demo" href="index.html">试用回执查看器</a>
+<a href="contract.html">生成验收清单</a>
+</nav></section>
+<div class="finder">
+<label id="search-wrap" hidden>按任务或文件类型查找
+<input id="search" type="search" placeholder="例如 CSV、PowerPoint、字幕">
+</label>
+<nav class="groups" aria-label="按用途浏览"><a href="#delivery">交付验收</a><a href="#publication">数据与发布核查</a><a href="#workflow">团队与智能体工作流</a></nav>
+</div>
+<p class="count" id="count" role="status" hidden></p>
+<p class="notice" id="no-results" hidden>没有匹配的 Skill，试试文件格式或另一个关键词。</p>
+<section class="group" id="delivery"><h2>交付验收</h2><div class="grid"><article id="artifact-acceptance" class="card" data-search="artifact-acceptance artifact acceptance verify a file bundle 验收交付文件包 check a folder against a file contract and create a receipt you can rerun. 按约定检查交付目录，生成可复验的回执。">
+<div class="task">验收交付文件包</div><h3><a href="https://github.com/jsksjosk199-lang/artifact-acceptance">Artifact Acceptance</a></h3>
+<p>按约定检查交付目录，生成可复验的回执。</p>
+<div class="links"><a href="https://github.com/jsksjosk199-lang/artifact-acceptance/releases/latest">下载</a></div>
+<details><summary>安装命令</summary>
+<code class="command">npx skills add jsksjosk199-lang/artifact-acceptance --skill artifact-acceptance</code><button class="copy" type="button" hidden>复制</button>
+<span class="count" role="status"></span></details></article>
+<article id="slide-handoff-check" class="card" data-search="slide-handoff-check slide handoff check inspect slides 验收 powerpoint find editable objects, picture-only or hidden slides, and missing speaker notes in a pptx. 按页检查 pptx 的可编辑对象、纯图片页、隐藏页和缺失的演讲者备注。">
+<div class="task">验收 PowerPoint</div><h3><a href="https://github.com/jsksjosk199-lang/slide-handoff-check">Slide Handoff Check</a></h3>
+<p>按页检查 PPTX 的可编辑对象、纯图片页、隐藏页和缺失的演讲者备注。</p>
+<div class="links"><a href="https://github.com/jsksjosk199-lang/slide-handoff-check/releases/latest">下载</a></div>
+<details><summary>安装命令</summary>
+<code class="command">npx skills add jsksjosk199-lang/slide-handoff-check --skill slide-handoff-check</code><button class="copy" type="button" hidden>复制</button>
+<span class="count" role="status"></span></details></article>
+<article id="word-review-handoff" class="card" data-search="word-review-handoff word review handoff check a word draft 检查 word 定稿 locate open comments, tracked revisions, and draft placeholders in a saved docx. 定位已保存 docx 中的未解决批注、修订和草稿占位符。">
+<div class="task">检查 Word 定稿</div><h3><a href="https://github.com/jsksjosk199-lang/word-review-handoff">Word Review Handoff</a></h3>
+<p>定位已保存 DOCX 中的未解决批注、修订和草稿占位符。</p>
+<div class="links"><a href="https://github.com/jsksjosk199-lang/word-review-handoff/releases/latest">下载</a></div>
+<details><summary>安装命令</summary>
+<code class="command">npx skills add jsksjosk199-lang/word-review-handoff --skill word-review-handoff</code><button class="copy" type="button" hidden>复制</button>
+<span class="count" role="status"></span></details></article>
+<article id="subtitle-bridge" class="card" data-search="subtitle-bridge subtitle bridge check subtitle timing 核对字幕时序 find drift, missing or extra cues, and overlaps between two srt tracks with the same segmentation. 比较分段一一对应的两份 srt，找出时间偏移、缺失或多出的字幕条目及重叠。">
+<div class="task">核对字幕时序</div><h3><a href="https://github.com/jsksjosk199-lang/subtitle-bridge">Subtitle Bridge</a></h3>
+<p>比较分段一一对应的两份 SRT，找出时间偏移、缺失或多出的字幕条目及重叠。</p>
+<div class="links"><a href="https://github.com/jsksjosk199-lang/subtitle-bridge/releases/latest">下载</a></div>
+<details><summary>安装命令</summary>
+<code class="command">npx skills add jsksjosk199-lang/subtitle-bridge --skill subtitle-bridge</code><button class="copy" type="button" hidden>复制</button>
+<span class="count" role="status"></span></details></article></div></section>
+<section class="group" id="publication"><h2>数据与发布核查</h2><div class="grid"><article id="data-delivery-diff" class="card" data-search="data-delivery-diff data delivery diff review csv changes 审核 csv 改动 compare two csv exports by record key and flag edits outside the agreed scope. 按记录键比较两份 csv，将超出约定范围的改动标出。">
+<div class="task">审核 CSV 改动</div><h3><a href="https://github.com/jsksjosk199-lang/data-delivery-diff">Data Delivery Diff</a></h3>
+<p>按记录键比较两份 CSV，将超出约定范围的改动标出。</p>
+<div class="links"><a href="https://github.com/jsksjosk199-lang/data-delivery-diff/releases/latest">下载</a></div>
+<details><summary>安装命令</summary>
+<code class="command">npx skills add jsksjosk199-lang/data-delivery-diff --skill data-delivery-diff</code><button class="copy" type="button" hidden>复制</button>
+<span class="count" role="status"></span></details></article>
+<article id="figure-crosscheck" class="card" data-search="figure-crosscheck figure crosscheck verify report figures 核对报告数字 compare marked markdown figures with selected rows in a local csv. 将 markdown 中标记的数字与本地 csv 的指定行逐项核对。">
+<div class="task">核对报告数字</div><h3><a href="https://github.com/jsksjosk199-lang/figure-crosscheck">Figure Crosscheck</a></h3>
+<p>将 Markdown 中标记的数字与本地 CSV 的指定行逐项核对。</p>
+<div class="links"><a href="https://github.com/jsksjosk199-lang/figure-crosscheck/releases/latest">下载</a></div>
+<details><summary>安装命令</summary>
+<code class="command">npx skills add jsksjosk199-lang/figure-crosscheck --skill figure-crosscheck</code><button class="copy" type="button" hidden>复制</button>
+<span class="count" role="status"></span></details></article>
+<article id="source-trace" class="card" data-search="source-trace source trace check claim evidence 复核主张引用 verify tagged markdown claims and quoted excerpts against lines in frozen local source files. 将标记的 markdown 主张及引文与留存的本地来源行核对。">
+<div class="task">复核主张引用</div><h3><a href="https://github.com/jsksjosk199-lang/source-trace">Source Trace</a></h3>
+<p>将标记的 Markdown 主张及引文与留存的本地来源行核对。</p>
+<div class="links"><a href="https://github.com/jsksjosk199-lang/source-trace/releases/latest">下载</a></div>
+<details><summary>安装命令</summary>
+<code class="command">npx skills add jsksjosk199-lang/source-trace --skill source-trace</code><button class="copy" type="button" hidden>复制</button>
+<span class="count" role="status"></span></details></article>
+<article id="release-docs-check" class="card" data-search="release-docs-check release docs check check release docs 检查发布文档 catch missing images, broken repository-relative links, and heading anchors in markdown. 找出 markdown 文档中失效的仓库内链接、图片路径和标题锚点。">
+<div class="task">检查发布文档</div><h3><a href="https://github.com/jsksjosk199-lang/release-docs-check">Release Docs Check</a></h3>
+<p>找出 Markdown 文档中失效的仓库内链接、图片路径和标题锚点。</p>
+<div class="links"><a href="https://github.com/jsksjosk199-lang/release-docs-check/releases/latest">下载</a></div>
+<details><summary>安装命令</summary>
+<code class="command">npx skills add jsksjosk199-lang/release-docs-check --skill release-docs-check</code><button class="copy" type="button" hidden>复制</button>
+<span class="count" role="status"></span></details></article></div></section>
+<section class="group" id="workflow"><h2>团队与智能体工作流</h2><div class="grid"><article id="decision-followthrough" class="card" data-search="decision-followthrough decision followthrough audit meeting actions 检查会议待办 find markdown action items with missing owners or deadlines, overdue dates, or duplicates. 从 markdown 待办里找出缺负责人、缺截止日期、逾期或重复的事项。">
+<div class="task">检查会议待办</div><h3><a href="https://github.com/jsksjosk199-lang/decision-followthrough">Decision Followthrough</a></h3>
+<p>从 Markdown 待办里找出缺负责人、缺截止日期、逾期或重复的事项。</p>
+<div class="links"><a href="https://github.com/jsksjosk199-lang/decision-followthrough/releases/latest">下载</a></div>
+<details><summary>安装命令</summary>
+<code class="command">npx skills add jsksjosk199-lang/decision-followthrough --skill decision-followthrough</code><button class="copy" type="button" hidden>复制</button>
+<span class="count" role="status"></span></details></article>
+<article id="prompt-casebook" class="card" data-search="prompt-casebook prompt casebook check prompt regressions 检查提示词回归 compare two saved response sets against declared text and json rules to find regressions. 用约定的文本与 json 规则对比两份已保存的输出，定位回归和缺失用例。">
+<div class="task">检查提示词回归</div><h3><a href="https://github.com/jsksjosk199-lang/prompt-casebook">Prompt Casebook</a></h3>
+<p>用约定的文本与 JSON 规则对比两份已保存的输出，定位回归和缺失用例。</p>
+<div class="links"><a href="https://github.com/jsksjosk199-lang/prompt-casebook/releases/latest">下载</a></div>
+<details><summary>安装命令</summary>
+<code class="command">npx skills add jsksjosk199-lang/prompt-casebook --skill prompt-casebook</code><button class="copy" type="button" hidden>复制</button>
+<span class="count" role="status"></span></details></article></div></section>
+</main>
+<footer>仓库的 README 包含运行条件和示例。
+ <a href="https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add">Skills CLI 文档</a></footer>
+</div><script>
+const search = document.getElementById('search');
+const count = document.getElementById('count');
+const notice = document.getElementById('no-results');
+const groups = Array.from(document.querySelectorAll('.group'));
+const cards = Array.from(document.querySelectorAll('.card'));
+const dictionary = document.documentElement.lang === 'zh-CN'
+  ? { results: n => `找到 ${n} 个 Skill`, copied: '已复制', fallback: '已选中，请手动复制' }
+  : { results: n => `${n} ${n === 1 ? 'skill' : 'skills'} found`, copied: 'Copied', fallback: 'Selected. Copy manually.' };
+function filter() {
+  const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  for (const card of cards) {
+    const text = card.dataset.search;
+    card.hidden = !terms.every(term => text.includes(term));
+    if (!card.hidden) shown++;
+  }
+  for (const group of groups) {
+    group.hidden = !group.querySelector('.card:not([hidden])');
+    document.querySelector('.groups a[href="#' + group.id + '"]').hidden = group.hidden;
+  }
+  count.hidden = !terms.length;
+  count.textContent = dictionary.results(shown);
+  notice.hidden = shown !== 0;
+}
+document.getElementById('search-wrap').hidden = false;
+search.addEventListener('input', filter);
+for (const button of document.querySelectorAll('.copy')) {
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    const command = button.previousElementSibling;
+    const status = button.nextElementSibling;
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      status.textContent = dictionary.copied;
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(command);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = dictionary.fallback;
+    }
+  });
+}
+</script></body></html>

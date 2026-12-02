@@ -6,7 +6,7 @@ An agent says a report bundle is ready. Its spreadsheet lacks a promised column,
 
 [简体中文](README.zh-CN.md)
 
-[Try the live demo](https://jsksjosk199-lang.github.io/artifact-acceptance/) · [Create a starter contract](https://jsksjosk199-lang.github.io/artifact-acceptance/contract.html)
+[Try the live demo](https://jsksjosk199-lang.github.io/artifact-acceptance/) · [Create a starter contract](https://jsksjosk199-lang.github.io/artifact-acceptance/contract.html) · [Browse all ten Skills](https://jsksjosk199-lang.github.io/artifact-acceptance/skills.html)
 
 ![Actual demo showing a passed file and a changed SHA-256 on the same contract](examples/receipt-demo.png)
 

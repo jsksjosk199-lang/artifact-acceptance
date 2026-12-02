@@ -4,7 +4,7 @@
 
 AI 说交齐了。打开才发现附录没交，CSV 少了来源列，摘要也缺审核人。把原先约定写成一份 JSON，验收器就能告诉你是哪一个文件、哪一条规则没通过。
 
-[在线试用](https://jsksjosk199-lang.github.io/artifact-acceptance/) · [从预期文件名生成验收清单](https://jsksjosk199-lang.github.io/artifact-acceptance/contract.html)
+[在线试用](https://jsksjosk199-lang.github.io/artifact-acceptance/) · [从预期文件名生成验收清单](https://jsksjosk199-lang.github.io/artifact-acceptance/contract.html) · [查看十个 Skill](https://jsksjosk199-lang.github.io/artifact-acceptance/skills-zh.html)
 
 在仓库根目录运行下面的命令，需使用 Python 3.10 或更新版本。
 
