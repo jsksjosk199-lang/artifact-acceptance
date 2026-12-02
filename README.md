@@ -42,7 +42,7 @@ The [complete workflow example](examples/github-actions/README.md) includes setu
 
 ## Open a receipt
 
-Try the [live receipt viewer](https://jsksjosk199-lang.github.io/artifact-acceptance/) with the synthetic demo or the JSON receipt from your own check. The browser reads the file locally and shows each finding beside its file. For offline use, download the [standalone HTML](https://github.com/jsksjosk199-lang/artifact-acceptance/releases/download/v0.2.0/artifact-acceptance-receipt-viewer.html) or open [the copy in this repository](examples/receipt-viewer/index.html).
+Try the [live receipt viewer](https://jsksjosk199-lang.github.io/artifact-acceptance/) with the synthetic demo or the JSON receipt from your own check. The browser reads the file locally and shows each finding beside its file. For offline use, download the [offline demo ZIP](https://github.com/jsksjosk199-lang/artifact-acceptance/releases/download/v0.3.0/artifact-acceptance-offline-demo.zip) or open [the copy in this repository](examples/receipt-viewer/index.html).
 
 ## Verify a download
 
@@ -66,6 +66,11 @@ npx skills add jsksjosk199-lang/artifact-acceptance --skill artifact-acceptance
 You can also copy `skills/artifact-acceptance/` into a skills directory your client loads, such as `.agents/skills/` in a Codex project. Give the agent the delivery folder and the original acceptance criteria. For example, ask “Check this delivery against the agreed file list and return the exact failing paths.”
 
 See the [contract format](skills/artifact-acceptance/references/contract.md). Exit 0 means the contract passed, 1 means a file rule failed, and 2 means the checker could not load the contract or root. The checker works offline, reads the package without modifying it, and covers only the paths and rules listed in the contract. A valid receipt still calls for visual or semantic review where the handoff requires it.
+
+## Related checks
+
+- [Release Docs Check](https://github.com/jsksjosk199-lang/release-docs-check) — Find broken Markdown links and images in the Git revision you plan to ship.
+- [Figure Crosscheck](https://github.com/jsksjosk199-lang/figure-crosscheck) — Compare figures in a Markdown report with the values in its source CSV.
 
 [Report a problem or request a workflow](https://github.com/jsksjosk199-lang/artifact-acceptance/issues/new/choose) using a small synthetic example.
 

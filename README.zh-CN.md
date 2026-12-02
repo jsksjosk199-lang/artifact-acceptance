@@ -22,6 +22,11 @@ python skills/artifact-acceptance/scripts/artifact_acceptance.py examples/delive
 
 想在打包后、上传前自动验收文件？[GitHub Actions 样例](examples/github-actions/README.md)演示怎样把验收加为工作流的一步，并提供一组通过样例和一组失败样例。
 
-想快速看懂 JSON 回执？打开[在线查看器](https://jsksjosk199-lang.github.io/artifact-acceptance/)试跑合成演示，或选择自己的回执。浏览器在本地读取文件并按文件列出失败原因。也可以下载[独立 HTML](https://github.com/jsksjosk199-lang/artifact-acceptance/releases/download/v0.2.0/artifact-acceptance-receipt-viewer.html)离线使用。
+想快速看懂 JSON 回执？打开[在线查看器](https://jsksjosk199-lang.github.io/artifact-acceptance/)试跑合成演示，或选择自己的回执。浏览器在本地读取文件并按文件列出失败原因。也可以下载[离线演示包](https://github.com/jsksjosk199-lang/artifact-acceptance/releases/download/v0.3.0/artifact-acceptance-offline-demo.zip)离线使用。
 
 欢迎用合成文件[报告问题或建议工作流](https://github.com/jsksjosk199-lang/artifact-acceptance/issues/new/choose)。
+
+## 相关检查
+
+- [Release Docs Check](https://github.com/jsksjosk199-lang/release-docs-check) 检查即将发布的 Git 版本中的 Markdown 链接和图片。
+- [Figure Crosscheck](https://github.com/jsksjosk199-lang/figure-crosscheck) 用来源 CSV 核对 Markdown 报告中的数字。
