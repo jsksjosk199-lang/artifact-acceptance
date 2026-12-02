@@ -1,5 +1,8 @@
 name: Artifact Acceptance
 description: Check a local file bundle against a contract and return a JSON receipt.
+branding:
+  icon: check-square
+  color: green
 inputs:
   delivery:
     description: Delivery folder relative to the caller workspace or an absolute path.
